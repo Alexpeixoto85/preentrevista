@@ -1,0 +1,1086 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pré-Entrevista para Vendedora</title>
+    <!-- Biblioteca para geração de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #8B0000 0%, #B22222 100%);
+            color: white;
+            padding: 25px 20px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .form-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        .form-card h2 {
+            color: #8B0000;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #8B0000;
+            box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.2);
+        }
+        
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        
+        .radio-option, .checkbox-option {
+            display: flex;
+            align-items: center;
+        }
+        
+        .radio-option input, .checkbox-option input {
+            width: 20px;
+            margin-right: 10px;
+        }
+        
+        .radio-option label, .checkbox-option label {
+            margin-bottom: 0;
+            font-weight: normal;
+        }
+        
+        .form-note {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #8B0000 0%, #B22222 100%);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #B22222 0%, #8B0000 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 0, 0, 0.2);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .error {
+            border-color: #e74c3c !important;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .cpf-input {
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+        
+        /* Estilos para upload de foto */
+        .photo-upload-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .photo-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #8B0000;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .photo-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: #f9f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            color: #8B0000;
+            border: 2px dashed #B22222;
+        }
+        
+        .photo-placeholder i {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        
+        .photo-upload-btn {
+            background-color: #8B0000;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .photo-upload-btn:hover {
+            background-color: #B22222;
+        }
+        
+        .hidden-input {
+            display: none;
+        }
+        
+        /* Estilos para o modal de download */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .modal h3 {
+            color: #8B0000;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .modal p {
+            margin-bottom: 20px;
+            color: #555;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .btn-modal {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-pdf {
+            background: linear-gradient(135deg, #8B0000 0%, #B22222 100%);
+            color: white;
+        }
+        
+        .btn-pdf:hover {
+            background: linear-gradient(135deg, #B22222 0%, #8B0000 100%);
+        }
+        
+        .btn-close {
+            background-color: #ecf0f1;
+            color: #333;
+        }
+        
+        .btn-close:hover {
+            background-color: #bdc3c7;
+        }
+        
+        /* Estilo para perguntas específicas de vendedora */
+        .sales-question {
+            background-color: #f9f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #8B0000;
+        }
+        
+        .rating-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .rating-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .rating-option input {
+            width: auto;
+            margin-bottom: 5px;
+        }
+        
+        .rating-label {
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                max-width: 700px;
+                margin: 0 auto;
+            }
+            
+            .radio-group {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .radio-option {
+                margin-right: 20px;
+            }
+            
+            .modal-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+            
+            .btn-modal {
+                width: 50%;
+            }
+            
+            .rating-container {
+                justify-content: space-around;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Pré-Entrevista para Vendedora</h1>
+        <p>Preencha o formulário abaixo para análise prévia do seu perfil</p>
+    </div>
+    
+    <div class="container">
+        <form id="preInterviewForm">
+            <!-- Dados Pessoais -->
+            <div class="form-card">
+                <h2>Dados Pessoais</h2>
+                
+                <div class="form-group">
+                    <label for="nome" class="required">Nome Completo</label>
+                    <input type="text" id="nome" name="nome" required>
+                    <div class="error-message" id="nome-error">Por favor, digite seu nome completo</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="required">E-mail</label>
+                    <input type="email" id="email" name="email" required>
+                    <div class="error-message" id="email-error">Por favor, digite um e-mail válido</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="telefone" class="required">Telefone/Celular</label>
+                    <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999" required>
+                    <div class="error-message" id="telefone-error">Por favor, digite um telefone válido</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cpf" class="required">CPF</label>
+                    <input type="text" id="cpf" name="cpf" class="cpf-input" placeholder="123.456.789-00" required>
+                    <div class="error-message" id="cpf-error">Por favor, digite um CPF válido</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="foto">Foto (opcional)</label>
+                    <div class="photo-upload-container">
+                        <div class="photo-placeholder" id="photoPlaceholder">
+                            <i>📷</i>
+                            <span>Sem foto</span>
+                        </div>
+                        <img id="photoPreview" class="photo-preview" alt="Preview da foto">
+                        <input type="file" id="foto" name="foto" accept="image/*" class="hidden-input">
+                        <button type="button" class="photo-upload-btn" id="uploadPhotoBtn">Selecionar Foto</button>
+                    </div>
+                    <div class="form-note">Tamanho recomendado: 3x4, formato JPG ou PNG (máx. 2MB)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cargo" class="required">Cargo desejado</label>
+                    <select id="cargo" name="cargo" required>
+                        <option value="">Selecione uma opção</option>
+                        <option value="vendedora_loja">Vendedora de Loja</option>
+                        <option value="vendedora_externa">Vendedora Externa</option>
+                        <option value="consultora_vendas">Consultora de Vendas</option>
+                        <option value="supervisora_vendas">Supervisora de Vendas</option>
+                        <option value="gerente_vendas">Gerente de Vendas</option>
+                    </select>
+                    <div class="error-message" id="cargo-error">Por favor, selecione um cargo</div>
+                </div>
+            </div>
+            
+            <!-- Perguntas Específicas para Vendedora -->
+            <div class="form-card">
+                <h2>Perguntas para Vendedora</h2>
+                
+                <div class="form-group sales-question">
+                    <label class="required">1. Qual sua experiência prévia como vendedora?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="exp-nenhuma" name="experiencia_vendas" value="nenhuma" required>
+                            <label for="exp-nenhuma">Nenhuma (iniciante)</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="exp-1-2" name="experiencia_vendas" value="1-2">
+                            <label for="exp-1-2">1-2 anos</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="exp-3-5" name="experiencia_vendas" value="3-5">
+                            <label for="exp-3-5">3-5 anos</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="exp-5+" name="experiencia_vendas" value="5+">
+                            <label for="exp-5+">Mais de 5 anos</label>
+                        </div>
+                    </div>
+                    <div class="error-message" id="experiencia_vendas-error">Por favor, selecione uma opção</div>
+                </div>
+                
+                <div class="form-group sales-question">
+                    <label for="area-experiencia">2. Em qual área você tem experiência em vendas?</label>
+                    <select id="area-experiencia" name="area-experiencia">
+                        <option value="">Selecione uma opção</option>
+                        <option value="vestuario">Vestuário/Moda</option>
+                        <option value="cosmeticos">Cosméticos</option>
+                        <option value="calcados">Calçados</option>
+                        <option value="acessorios">Acessórios</option>
+                        <option value="eletronicos">Eletrônicos</option>
+                        <option value="moveis">Móveis</option>
+                        <option value="outra">Outra</option>
+                    </select>
+                </div>
+                
+                <div class="form-group sales-question">
+                    <label class="required">3. Como você avalia sua habilidade em persuadir clientes?</label>
+                    <div class="rating-container">
+                        <div class="rating-option">
+                            <input type="radio" id="persuasao-1" name="persuasao" value="1" required>
+                            <label for="persuasao-1" class="rating-label">Iniciante</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="persuasao-2" name="persuasao" value="2">
+                            <label for="persuasao-2" class="rating-label">Básica</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="persuasao-3" name="persuasao" value="3">
+                            <label for="persuasao-3" class="rating-label">Intermediária</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="persuasao-4" name="persuasao" value="4">
+                            <label for="persuasao-4" class="rating-label">Avançada</label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" id="persuasao-5" name="persuasao" value="5">
+                            <label for="persuasao-5" class="rating-label">Excelente</label>
+                        </div>
+                    </div>
+                    <div class="error-message" id="persuasao-error">Por favor, selecione uma opção</div>
+                </div>
+                
+                <div class="form-group sales-question">
+                    <label class="required">4. Você tem disponibilidade para trabalhar aos finais de semana?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="fds-sim" name="fim_de_semana" value="sim" required>
+                            <label for="fds-sim">Sim, total</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="fds-alternados" name="fim_de_semana" value="alternados">
+                            <label for="fds-alternados">Apenas em finais de semana alternados</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="fds-nao" name="fim_de_semana" value="nao">
+                            <label for="fds-nao">Não</label>
+                        </div>
+                    </div>
+                    <div class="error-message" id="fim_de_semana-error">Por favor, selecione uma opção</div>
+                </div>
+                
+                <div class="form-group sales-question">
+                    <label for="meta" class="required">5. Qual foi sua melhor meta batida em vendas? (em R$)</label>
+                    <input type="text" id="meta" name="meta" placeholder="Ex: 15000,00" required>
+                    <div class="form-note">Informe o valor mensal mais alto que já alcançou em vendas</div>
+                    <div class="error-message" id="meta-error">Por favor, informe sua melhor meta</div>
+                </div>
+                
+                <div class="form-group sales-question">
+                    <label for="objetivos" class="required">6. Quais são seus objetivos profissionais como vendedora?</label>
+                    <textarea id="objetivos" name="objetivos" rows="4" required></textarea>
+                    <div class="form-note">Resposta breve (máximo 300 caracteres)</div>
+                    <div class="error-message" id="objetivos-error">Por favor, responda esta pergunta</div>
+                </div>
+                
+                <div class="form-group sales-question">
+                    <label class="required">7. Você tem experiência com sistemas de PDV (Ponto de Venda)?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="pdv-sim" name="pdv" value="sim" required>
+                            <label for="pdv-sim">Sim</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="pdv-nao" name="pdv" value="nao">
+                            <label for="pdv-nao">Não</label>
+                        </div>
+                    </div>
+                    <div class="error-message" id="pdv-error">Por favor, selecione uma opção</div>
+                </div>
+                
+                <div class="form-group sales-question">
+                    <label for="pretensao" class="required">8. Pretensão salarial (fixo + comissão)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <div style="flex: 1;">
+                            <input type="text" id="salario_fixo" name="salario_fixo" placeholder="Fixo" required>
+                            <div class="form-note">Salário fixo</div>
+                        </div>
+                        <div style="flex: 1;">
+                            <input type="text" id="comissao" name="comissao" placeholder="Comissão %" required>
+                            <div class="form-note">% de comissão</div>
+                        </div>
+                    </div>
+                    <div class="error-message" id="pretensao-error">Por favor, preencha ambos os campos</div>
+                </div>
+                
+                <div class="form-group sales-question">
+                    <label class="required">9. Você possui CNH e veículo próprio?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="veiculo-cnh-sim" name="veiculo_cnh" value="ambos" required>
+                            <label for="veiculo-cnh-sim">Sim, tenho ambos</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="veiculo-cnh-cnh" name="veiculo_cnh" value="cnh">
+                            <label for="veiculo-cnh-cnh">Tenho apenas CNH</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="veiculo-cnh-veiculo" name="veiculo_cnh" value="veiculo">
+                            <label for="veiculo-cnh-veiculo">Tenho apenas veículo</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="veiculo-cnh-nao" name="veiculo_cnh" value="nao">
+                            <label for="veiculo-cnh-nao">Não tenho nenhum dos dois</label>
+                        </div>
+                    </div>
+                    <div class="error-message" id="veiculo_cnh-error">Por favor, selecione uma opção</div>
+                </div>
+                
+                <div class="form-group sales-question">
+                    <label>10. Quais dessas habilidades você possui? (marque todas que se aplicam)</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-option">
+                            <input type="checkbox" id="habilidade-atendimento" name="habilidades" value="atendimento">
+                            <label for="habilidade-atendimento">Atendimento ao cliente</label>
+                        </div>
+                        <div class="checkbox-option">
+                            <input type="checkbox" id="habilidade-negociacao" name="habilidades" value="negociacao">
+                            <label for="habilidade-negociacao">Técnicas de negociação</label>
+                        </div>
+                        <div class="checkbox-option">
+                            <input type="checkbox" id="habilidade-produto" name="habilidades" value="conhecimento">
+                            <label for="habilidade-produto">Conhecimento de produtos</label>
+                        </div>
+                        <div class="checkbox-option">
+                            <input type="checkbox" id="habilidade-fechamento" name="habilidades" value="fechamento">
+                            <label for="habilidade-fechamento">Fechamento de vendas</label>
+                        </div>
+                        <div class="checkbox-option">
+                            <input type="checkbox" id="habilidade-relacionamento" name="habilidades" value="relacionamento">
+                            <label for="habilidade-relacionamento">Relacionamento com clientes</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit">Enviar Pré-Entrevista</button>
+            
+            <div class="success-message" id="successMessage">
+                <h3>Pré-entrevista enviada com sucesso!</h3>
+                <p>Seus dados foram registrados para análise. Entraremos em contato em breve.</p>
+            </div>
+        </form>
+        
+        <div class="footer">
+            <p>Este formulário é para uso interno da empresa. Todas as informações fornecidas são confidenciais.</p>
+            <p>© 2023 - Processo de Seleção para Vendedoras</p>
+        </div>
+    </div>
+    
+    <!-- Modal para download do PDF -->
+    <div class="modal" id="pdfModal">
+        <div class="modal-content">
+            <h3>Pré-Entrevista Concluída!</h3>
+            <p>Deseja baixar uma cópia em PDF do formulário preenchido?</p>
+            <div class="modal-buttons">
+                <button class="btn-modal btn-pdf" id="downloadPdfBtn">Baixar PDF</button>
+                <button class="btn-modal btn-close" id="closeModalBtn">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar jsPDF
+        const { jsPDF } = window.jspdf;
+        
+        // Máscara para telefone
+        document.getElementById('telefone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            
+            if (value.length > 11) {
+                value = value.substring(0, 11);
+            }
+            
+            if (value.length <= 10) {
+                value = value.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+            } else {
+                value = value.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+            }
+            
+            e.target.value = value;
+        });
+        
+        // Máscara para CPF
+        document.getElementById('cpf').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            
+            if (value.length > 11) {
+                value = value.substring(0, 11);
+            }
+            
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            
+            e.target.value = value;
+        });
+        
+        // Máscaras para valores monetários
+        function formatarMoeda(input) {
+            input.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                if (value.length === 0) {
+                    e.target.value = '';
+                    return;
+                }
+                
+                // Adiciona zeros à esquerda para garantir pelo menos "0,00"
+                while (value.length < 3) {
+                    value = '0' + value;
+                }
+                
+                const reais = value.substring(0, value.length - 2);
+                const centavos = value.substring(value.length - 2);
+                
+                e.target.value = reais.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + centavos;
+            });
+        }
+        
+        formatarMoeda(document.getElementById('meta'));
+        formatarMoeda(document.getElementById('salario_fixo'));
+        
+        // Máscara para porcentagem
+        document.getElementById('comissao').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            
+            if (value.length > 3) {
+                value = value.substring(0, 3);
+            }
+            
+            e.target.value = value + '%';
+        });
+        
+        // Upload e visualização de foto
+        document.getElementById('uploadPhotoBtn').addEventListener('click', function() {
+            document.getElementById('foto').click();
+        });
+        
+        document.getElementById('foto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Verifica o tamanho do arquivo (máx 2MB)
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('A imagem deve ter no máximo 2MB');
+                    this.value = '';
+                    return;
+                }
+                
+                // Verifica o tipo de arquivo
+                if (!file.type.match('image.*')) {
+                    alert('Por favor, selecione um arquivo de imagem');
+                    this.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const photoPreview = document.getElementById('photoPreview');
+                    const photoPlaceholder = document.getElementById('photoPlaceholder');
+                    
+                    photoPreview.src = event.target.result;
+                    photoPreview.style.display = 'block';
+                    photoPlaceholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Modal para download de PDF
+        const pdfModal = document.getElementById('pdfModal');
+        const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        
+        downloadPdfBtn.addEventListener('click', function() {
+            generatePDF();
+            pdfModal.style.display = 'none';
+        });
+        
+        closeModalBtn.addEventListener('click', function() {
+            pdfModal.style.display = 'none';
+        });
+        
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', function(event) {
+            if (event.target === pdfModal) {
+                pdfModal.style.display = 'none';
+            }
+        });
+        
+        // Função para gerar PDF
+        function generatePDF() {
+            // Criar um novo documento PDF
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            
+            // Cores
+            const corPrincipal = [139, 0, 0];
+            
+            // Adicionar título
+            pdf.setFontSize(20);
+            pdf.setTextColor(corPrincipal[0], corPrincipal[1], corPrincipal[2]);
+            pdf.text('PRÉ-ENTREVISTA PARA VENDEDORA', 105, 20, { align: 'center' });
+            
+            pdf.setFontSize(12);
+            pdf.setTextColor(100, 100, 100);
+            pdf.text('Formulário preenchido em: ' + new Date().toLocaleDateString('pt-BR'), 105, 28, { align: 'center' });
+            
+            // Linha divisória
+            pdf.setDrawColor(corPrincipal[0], corPrincipal[1], corPrincipal[2]);
+            pdf.line(20, 35, 190, 35);
+            
+            // Dados Pessoais
+            pdf.setFontSize(16);
+            pdf.setTextColor(corPrincipal[0], corPrincipal[1], corPrincipal[2]);
+            pdf.text('DADOS PESSOAIS', 20, 45);
+            
+            pdf.setFontSize(11);
+            pdf.setTextColor(0, 0, 0);
+            
+            let yPos = 55;
+            
+            // Função para adicionar linha de texto
+            function addLine(label, value, y) {
+                pdf.setFont('helvetica', 'bold');
+                pdf.text(label + ':', 20, y);
+                pdf.setFont('helvetica', 'normal');
+                
+                // Quebra de linha se o texto for muito longo
+                const maxWidth = 160;
+                const lines = pdf.splitTextToSize(value || 'Não informado', maxWidth);
+                pdf.text(lines, 70, y);
+                
+                return y + (lines.length * 7);
+            }
+            
+            // Adicionar dados pessoais
+            yPos = addLine('Nome Completo', document.getElementById('nome').value, yPos);
+            yPos += 5;
+            yPos = addLine('E-mail', document.getElementById('email').value, yPos);
+            yPos += 5;
+            yPos = addLine('Telefone', document.getElementById('telefone').value, yPos);
+            yPos += 5;
+            yPos = addLine('CPF', document.getElementById('cpf').value, yPos);
+            yPos += 5;
+            
+            // Cargo desejado
+            const cargoSelect = document.getElementById('cargo');
+            const cargoText = cargoSelect.options[cargoSelect.selectedIndex].text;
+            yPos = addLine('Cargo Desejado', cargoText, yPos);
+            
+            // Adicionar foto se existir
+            const fotoInput = document.getElementById('foto');
+            if (fotoInput.files && fotoInput.files[0]) {
+                yPos += 10;
+                
+                // Converter imagem para base64 e adicionar ao PDF
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Adicionar a imagem ao PDF
+                    try {
+                        pdf.addImage(e.target.result, 'JPEG', 20, yPos, 30, 40);
+                        pdf.setFont('helvetica', 'bold');
+                        pdf.text('Foto do Candidato:', 20, yPos - 5);
+                    } catch (error) {
+                        console.log('Erro ao adicionar imagem ao PDF:', error);
+                    }
+                };
+                reader.readAsDataURL(fotoInput.files[0]);
+                yPos += 50;
+            }
+            
+            // Verificar se precisa de nova página
+            if (yPos > 250) {
+                pdf.addPage();
+                yPos = 20;
+            }
+            
+            // Perguntas para Vendedora
+            pdf.setFontSize(16);
+            pdf.setTextColor(corPrincipal[0], corPrincipal[1], corPrincipal[2]);
+            pdf.text('PERGUNTAS ESPECÍFICAS PARA VENDEDORA', 20, yPos);
+            yPos += 15;
+            
+            pdf.setFontSize(11);
+            
+            // Experiência em vendas
+            const expVendas = document.querySelector('input[name="experiencia_vendas"]:checked');
+            yPos = addLine('1. Experiência em vendas', expVendas ? expVendas.value : 'Não informado', yPos);
+            
+            // Área de experiência
+            const areaExp = document.getElementById('area-experiencia');
+            if (areaExp.value) {
+                const areaText = areaExp.options[areaExp.selectedIndex].text;
+                yPos = addLine('2. Área de experiência', areaText, yPos);
+            }
+            
+            // Persuasão
+            const persuasao = document.querySelector('input[name="persuasao"]:checked');
+            const persuasaoText = persuasao ? getPersuasaoText(persuasao.value) : 'Não informado';
+            yPos = addLine('3. Habilidade em persuadir', persuasaoText, yPos);
+            
+            // Finais de semana
+            const fds = document.querySelector('input[name="fim_de_semana"]:checked');
+            yPos = addLine('4. Trabalhar finais de semana', fds ? fds.value : 'Não informado', yPos);
+            
+            // Melhor meta
+            yPos = addLine('5. Melhor meta batida', 'R$ ' + document.getElementById('meta').value, yPos);
+            
+            // Verificar se precisa de nova página
+            if (yPos > 250) {
+                pdf.addPage();
+                yPos = 20;
+            }
+            
+            // Objetivos
+            const objetivos = document.getElementById('objetivos').value;
+            yPos = addLine('6. Objetivos profissionais', objetivos, yPos);
+            
+            // PDV
+            const pdv = document.querySelector('input[name="pdv"]:checked');
+            yPos = addLine('7. Experiência com PDV', pdv ? pdv.value : 'Não informado', yPos);
+            
+            // Pretensão salarial
+            const salarioFixo = document.getElementById('salario_fixo').value;
+            const comissao = document.getElementById('comissao').value;
+            yPos = addLine('8. Pretensão salarial', 'R$ ' + salarioFixo + ' + ' + comissao, yPos);
+            
+            // CNH e veículo
+            const veiculoCnh = document.querySelector('input[name="veiculo_cnh"]:checked');
+            yPos = addLine('9. CNH e veículo', veiculoCnh ? getVeiculoCnhText(veiculoCnh.value) : 'Não informado', yPos);
+            
+            // Habilidades
+            const habilidadesSelecionadas = document.querySelectorAll('input[name="habilidades"]:checked');
+            let habilidades = [];
+            habilidadesSelecionadas.forEach(habilidade => {
+                habilidades.push(getHabilidadeText(habilidade.value));
+            });
+            
+            yPos = addLine('10. Habilidades', habilidades.length > 0 ? habilidades.join(', ') : 'Nenhuma selecionada', yPos);
+            
+            // Adicionar rodapé com data
+            const pageCount = pdf.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                pdf.setPage(i);
+                pdf.setFontSize(10);
+                pdf.setTextColor(150, 150, 150);
+                pdf.text('Página ' + i + ' de ' + pageCount, 105, 287, { align: 'center' });
+                pdf.text('Gerado em: ' + new Date().toLocaleString('pt-BR'), 105, 292, { align: 'center' });
+            }
+            
+            // Salvar o PDF
+            const nomeArquivo = 'pre-entrevista_vendedora_' + document.getElementById('nome').value.replace(/\s+/g, '_') + '.pdf';
+            pdf.save(nomeArquivo);
+        }
+        
+        // Funções auxiliares para textos
+        function getPersuasaoText(value) {
+            const textos = {
+                '1': 'Iniciante',
+                '2': 'Básica',
+                '3': 'Intermediária',
+                '4': 'Avançada',
+                '5': 'Excelente'
+            };
+            return textos[value] || 'Não informado';
+        }
+        
+        function getVeiculoCnhText(value) {
+            const textos = {
+                'ambos': 'Sim, tenho CNH e veículo',
+                'cnh': 'Tenho apenas CNH',
+                'veiculo': 'Tenho apenas veículo',
+                'nao': 'Não tenho nenhum dos dois'
+            };
+            return textos[value] || 'Não informado';
+        }
+        
+        function getHabilidadeText(value) {
+            const textos = {
+                'atendimento': 'Atendimento ao cliente',
+                'negociacao': 'Técnicas de negociação',
+                'conhecimento': 'Conhecimento de produtos',
+                'fechamento': 'Fechamento de vendas',
+                'relacionamento': 'Relacionamento com clientes'
+            };
+            return textos[value] || value;
+        }
+        
+        // Validação do formulário
+        document.getElementById('preInterviewForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let isValid = true;
+            
+            // Limpa mensagens de erro anteriores
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+            document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+            
+            // Validação de campos obrigatórios
+            const requiredFields = [
+                {id: 'nome', errorId: 'nome-error'},
+                {id: 'email', errorId: 'email-error'},
+                {id: 'telefone', errorId: 'telefone-error'},
+                {id: 'cpf', errorId: 'cpf-error'},
+                {id: 'cargo', errorId: 'cargo-error'},
+                {id: 'meta', errorId: 'meta-error'},
+                {id: 'salario_fixo', errorId: 'pretensao-error'},
+                {id: 'comissao', errorId: 'pretensao-error'},
+                {id: 'objetivos', errorId: 'objetivos-error'}
+            ];
+            
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field.id);
+                if (!element.value.trim()) {
+                    element.classList.add('error');
+                    document.getElementById(field.errorId).style.display = 'block';
+                    isValid = false;
+                }
+            });
+            
+            // Validação de email
+            const email = document.getElementById('email');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email.value && !emailRegex.test(email.value)) {
+                email.classList.add('error');
+                document.getElementById('email-error').textContent = 'Por favor, digite um e-mail válido';
+                document.getElementById('email-error').style.display = 'block';
+                isValid = false;
+            }
+            
+            // Validação de CPF (formato básico)
+            const cpf = document.getElementById('cpf');
+            const cpfRegex = /^\d{3}\.\d{3}\.\d{3}-\d{2}$/;
+            if (cpf.value && !cpfRegex.test(cpf.value)) {
+                cpf.classList.add('error');
+                document.getElementById('cpf-error').textContent = 'Por favor, digite um CPF válido (formato: 123.456.789-00)';
+                document.getElementById('cpf-error').style.display = 'block';
+                isValid = false;
+            }
+            
+            // Validação de campos de rádio específicos para vendedora
+            const radioGroups = [
+                {name: 'experiencia_vendas', errorId: 'experiencia_vendas-error'},
+                {name: 'persuasao', errorId: 'persuasao-error'},
+                {name: 'fim_de_semana', errorId: 'fim_de_semana-error'},
+                {name: 'pdv', errorId: 'pdv-error'},
+                {name: 'veiculo_cnh', errorId: 'veiculo_cnh-error'}
+            ];
+            
+            radioGroups.forEach(group => {
+                const radios = document.getElementsByName(group.name);
+                const isChecked = Array.from(radios).some(radio => radio.checked);
+                
+                if (!isChecked) {
+                    // Adiciona classe de erro ao primeiro rádio para indicar visualmente
+                    if (radios[0]) {
+                        radios[0].parentElement.parentElement.classList.add('error');
+                    }
+                    document.getElementById(group.errorId).style.display = 'block';
+                    isValid = false;
+                }
+            });
+            
+            // Validação de caracteres nos objetivos
+            const objetivos = document.getElementById('objetivos');
+            if (objetivos.value.length > 300) {
+                objetivos.classList.add('error');
+                document.getElementById('objetivos-error').textContent = 'A resposta deve ter no máximo 300 caracteres';
+                document.getElementById('objetivos-error').style.display = 'block';
+                isValid = false;
+            }
+            
+            // Se tudo estiver válido, exibe modal para download do PDF
+            if (isValid) {
+                // Exibe modal para download do PDF
+                pdfModal.style.display = 'flex';
+                
+                // Mostra os dados no console
+                const formData = new FormData(document.getElementById('preInterviewForm'));
+                console.log('Dados da pré-entrevista para vendedora:');
+                for (let [key, value] of formData.entries()) {
+                    console.log(`${key}: ${value}`);
+                }
+                
+                // Limpa o formulário após 10 segundos (se não baixar o PDF)
+                setTimeout(() => {
+                    if (pdfModal.style.display === 'flex') {
+                        pdfModal.style.display = 'none';
+                        document.getElementById('preInterviewForm').reset();
+                        // Resetar a foto também
+                        document.getElementById('photoPreview').style.display = 'none';
+                        document.getElementById('photoPlaceholder').style.display = 'flex';
+                    }
+                }, 10000);
+            }
+        });
+        
+        // Validação em tempo real para campos de texto
+        document.querySelectorAll('input[type="text"], input[type="email"], textarea').forEach(input => {
+            input.addEventListener('blur', function() {
+                if (this.value.trim() && this.classList.contains('error')) {
+                    this.classList.remove('error');
+                    const errorId = this.id + '-error';
+                    if (document.getElementById(errorId)) {
+                        document.getElementById(errorId).style.display = 'none';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
